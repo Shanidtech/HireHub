@@ -1,0 +1,19 @@
+{% comment %}Public job card. Context: job, optional saved_ids.{% endcomment %}
+<article class="job-card">
+  <div class="job-card-logo">{% include "includes/company_logo.html" with company=job.company size=52 %}</div>
+  <div class="job-card-body">
+    <h3 class="job-card-title"><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h3>
+    <div class="job-card-company">{{ job.company.name }} · <i class="bi bi-geo-alt"></i> {{ job.location }}</div>
+    <div class="job-card-tags">
+      <span class="tag">{{ job.get_job_type_display }}</span>
+      <span class="tag">{{ job.get_work_mode_display }}</span>
+      <span class="tag tag-muted">{{ job.category.name }}</span>
+      <span class="tag tag-salary"><i class="bi bi-cash-stack"></i> {{ job.salary_display }}</span>
+    </div>
+  </div>
+  <div class="job-card-side">
+    <span class="text-muted small">{% if job.published_at %}Posted {{ job.published_at|timesince }} ago{% endif %}</span>
+    {% if job.application_deadline %}<span class="text-muted small">Apply by {{ job.application_deadline|date:"d M Y" }}</span>{% endif %}
+    <a class="btn btn-sm btn-outline-teal mt-1" href="{% url 'jobs:detail' job.pk %}">View details</a>
+  </div>
+</article>

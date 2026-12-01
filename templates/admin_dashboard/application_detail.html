@@ -1,0 +1,20 @@
+{% extends "admin_dashboard/base_admin.html" %}
+{% block admin_title %}Application #{{ application.pk }}{% endblock %}
+{% block page_title %}Application #{{ application.pk }}{% endblock %}
+{% block breadcrumbs %}<nav aria-label="breadcrumb"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{% url 'dashboard:admin_applications' %}">Applications</a></li><li class="breadcrumb-item active">#{{ application.pk }}</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card hh-card mb-4"><div class="card-body p-4">
+      <div class="d-flex justify-content-between mb-3"><div><div class="fw-semibold">{{ application.candidate.full_name }}</div><div class="small text-muted">for {{ application.job.title }} at {{ application.job.company.name }}</div></div>{% include "includes/status_badge.html" with status=application.status label=application.get_status_display %}</div>
+      <dl class="detail-list"><dt>Email</dt><dd>{{ application.candidate.user.email }}</dd><dt>Phone</dt><dd>{{ application.candidate.phone }}</dd><dt>Applied</dt><dd>{{ application.applied_at|date:"d M Y, H:i" }}</dd></dl>
+      <h2 class="h6">Cover letter</h2><div class="prose mb-3">{{ application.cover_letter|linebreaks }}</div>
+      {% if application.resume %}<a class="btn btn-sm btn-outline-teal" href="{% url 'applications:resume_download' application.pk %}"><i class="bi bi-download me-1"></i>Resume</a>{% endif %}
+    </div></div>
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Interviews</h2></div><ul class="list-group list-group-flush">
+      {% for iv in interviews %}<li class="list-group-item d-flex justify-content-between"><span>{{ iv.scheduled_at|date:"D d M Y, H:i" }} · {{ iv.get_mode_display }}</span><span class="badge status-badge status-{{ iv.status }}">{{ iv.get_status_display }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No interviews.</li>{% endfor %}</ul></div>
+  </div>
+  <div class="col-lg-5"><div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Status history (read-only)</h2></div><div class="card-body">{% include "includes/timeline.html" %}</div></div></div>
+</div>
+{% endblock %}

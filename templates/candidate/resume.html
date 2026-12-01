@@ -1,0 +1,122 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}Resumes{% endblock %}
+{% block page_title %}Resume Management{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <!-- Saved Resumes List -->
+  <div class="col-lg-7">
+    <div class="card hh-card h-100">
+      <div class="card-header-hh">
+        <h2 class="h5 mb-0"><i class="bi bi-files me-2 text-teal"></i>Your Saved Resumes</h2>
+        <span class="badge tag-muted border">{{ resumes|length }} Resume{{ resumes|length|pluralize }}</span>
+      </div>
+      <div class="card-body p-4">
+        {% if resumes %}
+          <div class="list-group list-group-flush gap-3">
+            {% for res in resumes %}
+              <div class="list-group-item border rounded-3 p-3 {% if res.is_default %}border-teal hh-item-active{% endif %}">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                  <div>
+                    <span class="fw-bold fs-6 text-white">{{ res.display_name }}</span>
+                    {% if res.is_default %}
+                      <span class="badge bg-teal ms-2"><i class="bi bi-check-circle-fill me-1"></i>Default</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i>Uploaded {{ res.created_at|date:"d M Y" }}
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap align-items-center mt-3 pt-2 border-top">
+                  <!-- Download button -->
+                  <a class="btn btn-sm btn-outline-teal" href="{% url 'candidates:candidate_resume_download' res.pk %}">
+                    <i class="bi bi-download me-1"></i>Download
+                  </a>
+
+                  <!-- Set Default button -->
+                  {% if not res.is_default %}
+                    <form method="post" action="{% url 'candidates:resume_set_default' res.pk %}" class="d-inline">{% csrf_token %}
+                      <button class="btn btn-sm btn-outline-secondary" type="submit">
+                        <i class="bi bi-star me-1"></i>Make Default
+                      </button>
+                    </form>
+                  {% endif %}
+
+                  <!-- Rename button (triggers collapse) -->
+                  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#renameCollapse-{{ res.pk }}" aria-expanded="false" aria-controls="renameCollapse-{{ res.pk }}">
+                    <i class="bi bi-pencil me-1"></i>Rename
+                  </button>
+
+                  <!-- Delete button -->
+                  <form method="post" action="{% url 'candidates:resume_delete' res.pk %}" class="d-inline ms-auto" onsubmit="return confirm('Delete “{{ res.display_name|escapejs }}”? Note: Applications already submitted will retain their own copy.');">{% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                      <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Inline rename collapsible form -->
+                <div class="collapse mt-3" id="renameCollapse-{{ res.pk }}">
+                  <form method="post" action="{% url 'candidates:resume_rename' res.pk %}" class="p-3 hh-subpanel rounded border">{% csrf_token %}
+                    <label class="form-label small fw-bold" for="rename-input-{{ res.pk }}">Update display name</label>
+                    <div class="input-group input-group-sm">
+                      <input type="text" name="display_name" id="rename-input-{{ res.pk }}" value="{{ res.display_name }}" class="form-control" required maxlength="150">
+                      <button class="btn btn-teal" type="submit">Save</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-file-earmark-arrow-up"></i>
+            <h3 class="h6 mt-2">No resumes saved yet</h3>
+            <p class="text-muted small mb-0">Upload tailored versions for different roles (e.g. Frontend, Backend, Manager) and set your default.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload New Resume Form -->
+  <div class="col-lg-5">
+    <div class="card hh-card h-100">
+      <div class="card-header-hh">
+        <h2 class="h5 mb-0"><i class="bi bi-cloud-arrow-up me-2 text-teal"></i>Upload New Resume</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+          <input type="hidden" name="upload_resume" value="1">
+          {% include "includes/form_errors.html" with form=upload_form %}
+
+          <div class="mb-3 {% if upload_form.file.errors %}has-error{% endif %}">
+            <label class="form-label" for="{{ upload_form.file.id_for_label }}">{{ upload_form.file.label }} <span class="req">*</span></label>
+            {{ upload_form.file }}
+            <div class="form-text">{{ upload_form.file.help_text }}</div>
+            {% for err in upload_form.file.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3 {% if upload_form.display_name.errors %}has-error{% endif %}">
+            <label class="form-label" for="{{ upload_form.display_name.id_for_label }}">{{ upload_form.display_name.label }}</label>
+            {{ upload_form.display_name }}
+            <div class="form-text">{{ upload_form.display_name.help_text }}</div>
+            {% for err in upload_form.display_name.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4 form-check">
+            {{ upload_form.make_default }}
+            <label class="form-check-label" for="{{ upload_form.make_default.id_for_label }}">{{ upload_form.make_default.label }}</label>
+            <div class="form-text">{{ upload_form.make_default.help_text }}</div>
+          </div>
+
+          <button class="btn btn-teal w-100" type="submit">
+            <i class="bi bi-upload me-1"></i>Upload and save resume
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

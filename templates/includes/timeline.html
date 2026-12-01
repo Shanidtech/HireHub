@@ -1,0 +1,17 @@
+{% comment %}Status history timeline. Requires `history` (queryset).{% endcomment %}
+<ol class="timeline">
+  {% for entry in history %}
+    <li class="timeline-item">
+      <span class="timeline-dot status-{{ entry.new_status }}"></span>
+      <div>
+        <div class="fw-semibold">
+          {% if entry.previous_status %}{{ entry.get_previous_status_display }} <i class="bi bi-arrow-right small"></i> {% endif %}{{ entry.get_new_status_display }}
+        </div>
+        <div class="text-muted small">{{ entry.changed_at|date:"d M Y, H:i" }}{% if entry.changed_by %} · by {{ entry.changed_by.get_full_name|default:entry.changed_by.get_username }}{% endif %}</div>
+        {% if entry.note %}<div class="mt-1">{{ entry.note|linebreaksbr }}</div>{% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="text-muted">No history yet.</li>
+  {% endfor %}
+</ol>

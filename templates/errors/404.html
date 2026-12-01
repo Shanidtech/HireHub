@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="error-page container text-center">
+  <div class="error-code">404</div>
+  <h1 class="h3">Page not found</h1>
+  <p class="text-muted mb-4">The page you are looking for doesn’t exist or may have been removed.</p>
+  <a class="btn btn-teal" href="{% url 'jobs:home' %}">Back to home</a>
+  <a class="btn btn-outline-secondary" href="{% url 'jobs:list' %}">Browse jobs</a>
+</div>
+{% endblock %}

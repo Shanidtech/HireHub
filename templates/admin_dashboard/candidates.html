@@ -1,0 +1,21 @@
+{% extends "admin_dashboard/base_admin.html" %}
+{% block admin_title %}Candidates{% endblock %}
+{% block page_title %}Candidate management{% endblock %}
+{% block content %}
+<div class="toolbar mb-3"><form method="get" class="d-flex gap-2 flex-wrap">
+  <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Name, username, email or skill" aria-label="Search candidates" style="width: 260px;">
+  <select name="state" class="form-select form-select-sm" aria-label="Account state" style="width: 140px;"><option value="">All accounts</option><option value="active" {% if state == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if state == 'inactive' %}selected{% endif %}>Inactive</option></select>
+  <button class="btn btn-sm btn-outline-teal" type="submit">Search</button><a class="btn btn-sm btn-link" href="{% url 'dashboard:admin_candidates' %}">Reset</a>
+</form></div>
+<div class="card hh-card"><div class="table-responsive"><table class="table hh-table align-middle mb-0">
+  <thead><tr><th>Candidate</th><th>Contact</th><th>Location</th><th>Applications</th><th>Account</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for c in page_obj %}<tr>
+    <td><a class="fw-semibold" href="{% url 'dashboard:admin_candidate_detail' c.pk %}">{{ c.full_name }}</a><div class="small text-muted">@{{ c.user.username }}</div></td>
+    <td>{{ c.user.email }}<div class="small text-muted">{{ c.phone }}</div></td><td>{{ c.location }}</td><td>{{ c.app_count }}</td>
+    <td>{% if c.user.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-teal" href="{% url 'dashboard:admin_candidate_detail' c.pk %}">View</a>
+      <form method="post" action="{% url 'dashboard:admin_candidate_toggle' c.pk %}" class="d-inline" onsubmit="return confirm('Change this account active state?');">{% csrf_token %}<button class="btn btn-sm {% if c.user.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" type="submit">{% if c.user.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No candidates found.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

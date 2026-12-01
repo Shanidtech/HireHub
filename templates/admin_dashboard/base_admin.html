@@ -1,0 +1,51 @@
+{% extends "base.html" %} {% comment %}Administrator layout: dark top navigation with grouped dropdowns (no sidebar).{% endcomment %} {% block title %}{% block admin_title %}Administration{% endblock %}{% endblock %} {% block body_class %} admin-body
+{% endblock %} {% block layout %}
+<nav class="navbar navbar-expand-xl admin-topbar" aria-label="Administration">
+    <div class="container-xxl">
+        <a class="navbar-brand wordmark" href="{% url 'dashboard:admin' %}">Hire<span>Hub</span> <small>Admin</small></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list text-white fs-3"></i>
+    </button>
+        <div class="collapse navbar-collapse" id="adminNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'admin' %}active{% endif %}" href="{% url 'dashboard:admin' %}">Overview</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">People</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_candidates' %}">Candidates</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_recruiters' %}">Recruiters</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_companies' %}">Companies</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Hiring</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_jobs' %}">Jobs</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_categories' %}">Categories</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_applications' %}">Applications</a></li>
+                        <li><a class="dropdown-item" href="{% url 'dashboard:admin_interviews' %}">Interviews</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:admin_history' %}">Status history</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Django admin <i class="bi bi-box-arrow-up-right small"></i></a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <span class="d-inline-flex align-items-center me-1">{% include "includes/avatar.html" with user=request.user size=28 %}</span>
+                <a class="btn btn-sm btn-outline-light" href="{% url 'jobs:home' %}">Public site</a>
+                <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                    <button class="btn btn-sm btn-teal" type="submit">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="admin-pagehead">
+    <div class="container-xxl">
+        <h1 class="h3 mb-1">{% block page_title %}Administration{% endblock %}</h1>
+        {% block breadcrumbs %}{% endblock %}
+    </div>
+</div>
+<main id="main" class="container-xxl admin-main">
+    {% include "includes/messages.html" %} {% block content %}{% endblock %}
+</main>
+{% endblock %}

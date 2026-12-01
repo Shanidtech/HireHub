@@ -1,0 +1,16 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Interview{% endblock %}
+{% block page_title %}{% if interview %}Edit interview{% else %}Schedule interview{% endif %}{% endblock %}
+{% block breadcrumbs %}<nav aria-label="breadcrumb"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{% url 'applications:recruiter_detail' application.pk %}">{{ application.candidate.full_name }}</a></li><li class="breadcrumb-item active">Interview</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="card hh-card" style="max-width: 720px;"><div class="card-body p-4">
+  <p class="text-muted">{{ application.candidate.full_name }} · {{ application.job.title }}</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/form_fields.html" %}
+    <p class="small text-muted">Online interviews need a meeting link; offline interviews need a location.{% if interview %} Changing the date or time marks the interview as rescheduled.{% endif %}</p>
+    <button class="btn btn-teal" type="submit">{% if interview %}Save changes{% else %}Schedule interview{% endif %}</button>
+    <a class="btn btn-link" href="{% url 'interviews:recruiter_list' %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

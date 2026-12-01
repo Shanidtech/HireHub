@@ -1,0 +1,15 @@
+{% extends "admin_dashboard/base_admin.html" %}
+{% block admin_title %}Companies{% endblock %}
+{% block page_title %}Company management{% endblock %}
+{% block content %}
+<div class="toolbar mb-3"><form method="get" class="d-flex gap-2"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Name or location" aria-label="Search companies" style="width: 240px;"><button class="btn btn-sm btn-outline-teal" type="submit">Search</button><a class="btn btn-sm btn-link" href="{% url 'dashboard:admin_companies' %}">Reset</a></form></div>
+<div class="card hh-card"><div class="table-responsive"><table class="table hh-table align-middle mb-0">
+  <thead><tr><th>Company</th><th>Location</th><th>Recruiters</th><th>Jobs</th><th>Registered</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for c in page_obj %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% include "includes/company_logo.html" with company=c size=36 %}<span class="fw-semibold">{{ c.name }}</span></div></td>
+    <td>{{ c.location }}</td><td>{{ c.recruiter_count }}</td><td>{{ c.job_count }}</td><td>{{ c.created_at|date:"d M Y" }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-teal" href="{% url 'dashboard:admin_company_edit' c.pk %}">Edit</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:admin_company_delete' c.pk %}">Delete</a></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No companies found.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

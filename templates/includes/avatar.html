@@ -1,0 +1,51 @@
+{% comment %}
+Reusable circular avatar include.
+Usage:
+  {% include "includes/avatar.html" with user=user size=32 %}
+  or with candidate=candidate size=48 class="me-2"
+  or with recruiter=recruiter size=32
+{% endcomment %}
+{% load static %}
+{% if candidate and candidate.profile_picture %}
+  <img src="{% url 'candidates:profile_picture' candidate.pk %}"
+       alt="{{ candidate.full_name }}"
+       class="avatar-circle {{ class }}"
+       style="width: {{ size|default:32 }}px; height: {{ size|default:32 }}px; object-fit: cover; border-radius: 50%;"
+       loading="lazy">
+{% elif user and user.candidate_profile and user.candidate_profile.profile_picture %}
+  <img src="{% url 'candidates:profile_picture' user.candidate_profile.pk %}"
+       alt="{{ user.candidate_profile.full_name }}"
+       class="avatar-circle {{ class }}"
+       style="width: {{ size|default:32 }}px; height: {{ size|default:32 }}px; object-fit: cover; border-radius: 50%;"
+       loading="lazy">
+{% elif recruiter and recruiter.company and recruiter.company.logo %}
+  <img src="{% url 'companies:logo' recruiter.company.pk %}"
+       alt="{{ recruiter.full_name }}"
+       class="avatar-circle {{ class }}"
+       style="width: {{ size|default:32 }}px; height: {{ size|default:32 }}px; object-fit: cover; border-radius: 50%;"
+       loading="lazy">
+{% elif user and user.recruiter_profile and user.recruiter_profile.company and user.recruiter_profile.company.logo %}
+  <img src="{% url 'companies:logo' user.recruiter_profile.company.pk %}"
+       alt="{{ user.recruiter_profile.full_name }}"
+       class="avatar-circle {{ class }}"
+       style="width: {{ size|default:32 }}px; height: {{ size|default:32 }}px; object-fit: cover; border-radius: 50%;"
+       loading="lazy">
+{% else %}
+  <span class="avatar avatar-fallback {{ class }}"
+        style="width: {{ size|default:32 }}px; height: {{ size|default:32 }}px; font-size: calc({{ size|default:32 }}px * 0.44); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--hh-teal); color: #fff; font-weight: 700;"
+        aria-hidden="true">
+    {% if candidate %}
+      {{ candidate.initials }}
+    {% elif user and user.candidate_profile %}
+      {{ user.candidate_profile.initials }}
+    {% elif recruiter %}
+      {{ recruiter.full_name|slice:":1"|upper }}
+    {% elif user and user.recruiter_profile %}
+      {{ user.recruiter_profile.full_name|slice:":1"|upper }}
+    {% elif user %}
+      {{ user.get_username|slice:":1"|upper }}
+    {% else %}
+      ?
+    {% endif %}
+  </span>
+{% endif %}

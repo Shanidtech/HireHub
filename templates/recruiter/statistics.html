@@ -1,0 +1,23 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Statistics{% endblock %}
+{% block page_title %}Recruitment statistics{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card hh-card h-100"><div class="card-header-hh"><h2 class="h6 mb-0">Applications by status</h2><span class="text-muted small">{{ total }} total</span></div><div class="card-body">
+    {% for item in breakdown %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small"><span>{{ item.label }}</span><span>{{ item.count }} · {{ item.percent }}%</span></div>
+        <div class="progress" role="progressbar" aria-label="{{ item.label }}" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bar-{{ item.value }}" style="width: {{ item.percent }}%"></div></div>
+      </div>
+    {% endfor %}
+  </div></div></div>
+  <div class="col-lg-7"><div class="card hh-card h-100"><div class="card-header-hh"><h2 class="h6 mb-0">Applications per job</h2></div>
+    <div class="table-responsive"><table class="table hh-table align-middle mb-0">
+      <thead><tr><th>Job</th><th>Status</th><th class="text-end">Total</th><th class="text-end">New</th><th class="text-end">Review</th><th class="text-end">Short.</th><th class="text-end">Acc.</th><th class="text-end">Rej.</th></tr></thead>
+      <tbody>
+      {% for job in per_job %}
+        <tr><td>{{ job.title }}</td><td>{% include "includes/status_badge.html" with status=job.status label=job.get_status_display %}</td><td class="text-end fw-semibold">{{ job.total }}</td><td class="text-end">{{ job.submitted }}</td><td class="text-end">{{ job.reviewing }}</td><td class="text-end">{{ job.shortlisted }}</td><td class="text-end">{{ job.accepted }}</td><td class="text-end">{{ job.rejected }}</td></tr>
+      {% empty %}<tr><td colspan="8" class="text-muted text-center py-4">No jobs yet.</td></tr>{% endfor %}
+      </tbody></table></div></div></div>
+</div>
+{% endblock %}

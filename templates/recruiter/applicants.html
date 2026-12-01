@@ -1,0 +1,55 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Applicants{% endblock %}
+{% block page_title %}Candidate applications{% endblock %}
+{% block content %}
+<div class="toolbar mb-3">
+  <form method="get" class="d-flex gap-2 flex-wrap">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Name, skill or job" aria-label="Search applicants" style="width: 220px;">
+    <select name="job" class="form-select form-select-sm" aria-label="Job" style="width: 200px;">
+      <option value="">All jobs</option>
+      {% for j in company_jobs %}<option value="{{ j.pk }}" {% if j.pk|stringformat:"s" == job_id %}selected{% endif %}>{{ j.title }}</option>{% endfor %}
+    </select>
+    <select name="status" class="form-select form-select-sm" aria-label="Status" style="width: 150px;">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-teal" type="submit">Filter</button>
+    <a class="btn btn-sm btn-link" href="{% url 'applications:recruiter_list' %}">Reset</a>
+  </form>
+</div>
+<div class="card hh-card"><div class="table-responsive">
+  <table class="table hh-table align-middle mb-0">
+    <thead><tr><th>Candidate</th><th>Job</th><th>Experience</th><th>Applied</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for app in page_obj %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            {% include "includes/avatar.html" with candidate=app.candidate size=38 %}
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-1">
+                <span class="fw-semibold">{{ app.candidate.full_name }}</span>
+                {% if app.candidate.linkedin_url %}
+                  <a href="{{ app.candidate.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="text-primary ms-1" title="LinkedIn Profile">
+                    <i class="bi bi-linkedin" style="font-size: 0.85rem;"></i>
+                  </a>
+                {% endif %}
+              </div>
+              <div class="small text-muted">{{ app.candidate.education|default:app.candidate.location }}</div>
+            </div>
+          </div>
+        </td>
+        <td>{{ app.job.title }}</td>
+        <td>{{ app.candidate.experience_years }} yr{{ app.candidate.experience_years|pluralize }}</td>
+        <td>{{ app.applied_at|date:"d M Y" }}</td>
+        <td>{% include "includes/status_badge.html" with status=app.status label=app.get_status_display %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-teal" href="{% url 'applications:recruiter_detail' app.pk %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state compact"><i class="bi bi-people"></i><p class="mb-0">No applications match.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

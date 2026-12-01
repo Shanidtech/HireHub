@@ -1,0 +1,6 @@
+{% comment %}Usage: include with company=<Company> size=<px>. Falls back to initials.{% endcomment %}
+{% if company.logo %}
+  <img class="company-logo" src="{% url 'companies:logo' company.pk %}" alt="{{ company.name }} logo" width="{{ size|default:48 }}" height="{{ size|default:48 }}" loading="lazy">
+{% else %}
+  <span class="company-logo company-logo-fallback" style="width:{{ size|default:48 }}px;height:{{ size|default:48 }}px;" aria-hidden="true">{{ company.initials }}</span>
+{% endif %}

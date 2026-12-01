@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Candidate registration{% endblock %}
+{% block content %}
+<div class="auth-wrap py-4">
+  <div class="container" style="max-width: 980px;">
+    <div class="card hh-card"><div class="card-body p-4 p-md-5">
+      <div class="mb-4">
+        <h1 class="h3 mb-1">Create your candidate profile</h1>
+        <p class="text-muted mb-0">Apply for jobs, manage your resumes, and track every application. Fields marked <span class="req">*</span> are required.</p>
+      </div>
+      <form method="post" enctype="multipart/form-data" novalidate id="candidateRegisterForm">{% csrf_token %}
+        {% include "includes/form_errors.html" %}
+
+        <div class="row g-4">
+          <!-- Form fields column -->
+          <div class="col-lg-8 order-2 order-lg-1">
+            <h2 class="h6 text-teal mb-3 text-uppercase fw-bold letter-spacing-1">1. Account Credentials</h2>
+            <div class="row g-3">
+              <div class="col-md-6 mb-3 {% if form.full_name.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} <span class="req">*</span></label>
+                {{ form.full_name }}
+                {% for err in form.full_name.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6 mb-3 {% if form.username.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }} <span class="req">*</span></label>
+                {{ form.username }}
+                {% for err in form.username.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12 mb-3 {% if form.email.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="req">*</span></label>
+                {{ form.email }}
+                {% for err in form.email.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6 mb-3 {% if form.password1.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span class="req">*</span></label>
+                {{ form.password1 }}
+                {% for err in form.password1.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6 mb-3 {% if form.password2.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span class="req">*</span></label>
+                {{ form.password2 }}
+                {% for err in form.password2.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <h2 class="h6 text-teal mt-4 mb-3 text-uppercase fw-bold letter-spacing-1">2. Contact & Background</h2>
+            <div class="row g-3">
+              <div class="col-md-6 mb-3 {% if form.phone.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }} <span class="req">*</span></label>
+                {{ form.phone }}
+                {% for err in form.phone.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6 mb-3 {% if form.location.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.location.id_for_label }}">{{ form.location.label }} <span class="req">*</span></label>
+                {{ form.location }}
+                {% for err in form.location.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-8 mb-3 {% if form.education.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.education.id_for_label }}">{{ form.education.label }} <span class="req">*</span></label>
+                {{ form.education }}
+                <div class="form-text">{{ form.education.help_text }}</div>
+                {% for err in form.education.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4 mb-3 {% if form.experience_years.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.experience_years.id_for_label }}">{{ form.experience_years.label }} <span class="req">*</span></label>
+                {{ form.experience_years }}
+                {% for err in form.experience_years.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12 mb-3 {% if form.skills.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ form.skills.id_for_label }}">{{ form.skills.label }} <span class="req">*</span></label>
+                {{ form.skills }}
+                <div class="form-text">{{ form.skills.help_text }}</div>
+                {% for err in form.skills.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <h2 class="h6 text-teal mt-4 mb-3 text-uppercase fw-bold letter-spacing-1">3. Professional Links (Optional)</h2>
+            <div class="mb-3 {% if form.linkedin_url.errors %}has-error{% endif %}">
+              <label class="form-label" for="{{ form.linkedin_url.id_for_label }}"><i class="bi bi-linkedin text-primary me-1"></i>{{ form.linkedin_url.label }}</label>
+              {{ form.linkedin_url }}
+              <div class="form-text">{{ form.linkedin_url.help_text }}</div>
+              {% for err in form.linkedin_url.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3 {% if form.github_url.errors %}has-error{% endif %}">
+              <label class="form-label" for="{{ form.github_url.id_for_label }}"><i class="bi bi-github text-light me-1"></i>{{ form.github_url.label }}</label>
+              {{ form.github_url }}
+              <div class="form-text">{{ form.github_url.help_text }}</div>
+              {% for err in form.github_url.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3 {% if form.portfolio_url.errors %}has-error{% endif %}">
+              <label class="form-label" for="{{ form.portfolio_url.id_for_label }}"><i class="bi bi-globe text-teal me-1"></i>{{ form.portfolio_url.label }}</label>
+              {{ form.portfolio_url }}
+              <div class="form-text">{{ form.portfolio_url.help_text }}</div>
+              {% for err in form.portfolio_url.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+            </div>
+
+            <h2 class="h6 text-teal mt-4 mb-3 text-uppercase fw-bold letter-spacing-1">4. Resume (Optional)</h2>
+            <div class="mb-3 {% if form.resume.errors %}has-error{% endif %}">
+              <label class="form-label" for="{{ form.resume.id_for_label }}">{{ form.resume.label }}</label>
+              {{ form.resume }}
+              <div class="form-text">{{ form.resume.help_text }}</div>
+              {% for err in form.resume.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="pt-3">
+              <button class="btn btn-teal btn-lg me-2" type="submit">Create account</button>
+              <a class="btn btn-link" href="{% url 'accounts:login' %}">I already have an account</a>
+            </div>
+          </div>
+
+          <!-- Profile picture preview side column -->
+          <div class="col-lg-4 order-1 order-lg-2">
+            <div class="card hh-card hh-subpanel border p-4 text-center rounded-3 sticky-top" style="top: 2rem;">
+              <h2 class="h6 mb-3">Profile Picture</h2>
+              <div class="position-relative d-inline-block mx-auto mb-3">
+                <img id="avatarPreviewImage"
+                     src=""
+                     alt="Profile preview"
+                     class="rounded-circle shadow-sm border border-3 border-white d-none"
+                     style="width: 140px; height: 140px; object-fit: cover;">
+                <div id="avatarFallbackBadge"
+                     class="rounded-circle shadow-sm border border-3 border-white d-flex align-items-center justify-content-center mx-auto text-white"
+                     style="width: 140px; height: 140px; background: var(--hh-teal); font-size: 3.5rem; font-weight: 700;">
+                  <i class="bi bi-person"></i>
+                </div>
+              </div>
+              <div class="mb-3 {% if form.profile_picture.errors %}has-error{% endif %}">
+                <label class="btn btn-sm btn-outline-teal w-100" for="{{ form.profile_picture.id_for_label }}">
+                  <i class="bi bi-camera me-1"></i>Select photo
+                </label>
+                <div class="d-none">
+                  {{ form.profile_picture }}
+                </div>
+                <div class="form-text small mt-2">Optional. PNG, JPG or JPEG up to 2 MB. Circular live preview updates instantly.</div>
+                {% for err in form.profile_picture.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+              </div>
+              <button type="button" id="clearPictureBtn" class="btn btn-sm btn-link text-muted d-none">
+                <i class="bi bi-x-circle me-1"></i>Clear selection
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+

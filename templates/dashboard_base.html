@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% comment %}
+Shared shell for the candidate and recruiter dashboards (left navy sidebar).
+Child layouts set: portal_label. Pages set: page_title, breadcrumbs via blocks.
+{% endcomment %}
+{% block body_class %}dash-body{% endblock %}
+{% block layout %}
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
+    {% include "includes/sidebar.html" %}
+  </aside>
+  <div class="dash-backdrop" data-sidebar-close></div>
+  <div class="dash-content">
+    <header class="dash-header">
+      <button class="btn btn-icon text-white d-lg-none" type="button" data-sidebar-toggle aria-label="Toggle navigation" aria-controls="dashSidebar">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <div class="dash-header-title">
+        <h1 class="h4 mb-0">{% block page_title %}Dashboard{% endblock %}</h1>
+        {% block breadcrumbs %}{% endblock %}
+      </div>
+      <div class="dropdown ms-auto">
+        <button class="btn account-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          {% include "includes/avatar.html" with user=request.user size=30 %}
+          <span class="d-none d-sm-inline">{{ request.user.get_full_name|default:request.user.get_username }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{% url 'jobs:home' %}"><i class="bi bi-globe2 me-2"></i>Public site</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+              <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </header>
+    <main id="main" class="dash-main">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

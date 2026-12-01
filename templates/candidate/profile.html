@@ -1,0 +1,56 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block content %}
+<div class="row g-4" style="max-width: 960px;">
+  <!-- Profile summary card with large circular avatar & links -->
+  <div class="col-md-4">
+    <div class="card hh-card text-center p-4">
+      <div class="mb-3">
+        {% include "includes/avatar.html" with candidate=candidate size=120 class="shadow-sm border border-3 border-white" %}
+      </div>
+      <h2 class="h5 mb-1">{{ candidate.full_name }}</h2>
+      <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ candidate.location }}</p>
+      <div class="badge tag-muted mb-3 px-3 py-2 border">
+        {{ candidate.experience_years }} yr{{ candidate.experience_years|pluralize }} experience
+      </div>
+
+      <!-- Professional Profile Links -->
+      <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
+        {% if candidate.linkedin_url %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ candidate.linkedin_url }}" target="_blank" rel="noopener noreferrer" title="LinkedIn Profile">
+            <i class="bi bi-linkedin me-1"></i>LinkedIn
+          </a>
+        {% endif %}
+        {% if candidate.github_url %}
+          <a class="btn btn-sm btn-outline-light" href="{{ candidate.github_url }}" target="_blank" rel="noopener noreferrer" title="GitHub Profile">
+            <i class="bi bi-github me-1"></i>GitHub
+          </a>
+        {% endif %}
+        {% if candidate.portfolio_url %}
+          <a class="btn btn-sm btn-outline-teal" href="{{ candidate.portfolio_url }}" target="_blank" rel="noopener noreferrer" title="Portfolio Website">
+            <i class="bi bi-globe me-1"></i>Portfolio
+          </a>
+        {% endif %}
+        {% if not candidate.linkedin_url and not candidate.github_url and not candidate.portfolio_url %}
+          <span class="text-muted small fst-italic">No professional links added yet.</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Edit Form -->
+  <div class="col-md-8">
+    <div class="card hh-card"><div class="card-body p-4">
+      <h2 class="h5 mb-3">Edit Profile Information</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        {% include "includes/form_fields.html" %}
+        <div class="text-muted small mb-3">Account: <strong>{{ request.user.username }}</strong> · {{ request.user.email }}</div>
+        <button class="btn btn-teal" type="submit">Save changes</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+

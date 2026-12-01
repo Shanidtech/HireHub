@@ -1,0 +1,71 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}Apply{% endblock %}
+{% block page_title %}Apply for {{ job.title }}{% endblock %}
+{% block breadcrumbs %}<nav aria-label="breadcrumb"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></li><li class="breadcrumb-item active">Apply</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card hh-card"><div class="card-body p-4">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {% include "includes/form_errors.html" %}
+
+      <!-- Cover letter -->
+      <div class="mb-4 {% if form.cover_letter.errors %}has-error{% endif %}">
+        <label class="form-label" for="{{ form.cover_letter.id_for_label }}">{{ form.cover_letter.label }} <span class="req">*</span></label>
+        {{ form.cover_letter }}
+        <div class="form-text">{{ form.cover_letter.help_text }}</div>
+        {% for err in form.cover_letter.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+      </div>
+
+      <!-- Resume Selection Section -->
+      <div class="card hh-subpanel border p-3 mb-4 rounded-3">
+        <h2 class="h6 mb-3 fw-bold text-white"><i class="bi bi-file-earmark-text me-2 text-teal"></i>Resume Selection</h2>
+
+        {% if form.fields.selected_resume.queryset.exists %}
+          <div class="mb-3 {% if form.selected_resume.errors %}has-error{% endif %}">
+            <label class="form-label fw-semibold" for="{{ form.selected_resume.id_for_label }}">Choose from your saved resumes:</label>
+            {{ form.selected_resume }}
+            <div class="form-text small">Your default resume is preselected automatically.</div>
+            {% for err in form.selected_resume.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+          </div>
+          <div class="text-center my-2 text-muted small fw-semibold">— OR —</div>
+        {% else %}
+          <p class="text-muted small mb-3">You do not have any saved resumes yet. Upload a resume below to continue.</p>
+        {% endif %}
+
+        <!-- Upload new resume option -->
+        <div class="mb-3 {% if form.upload_new_resume.errors %}has-error{% endif %}">
+          <label class="form-label fw-semibold" for="{{ form.upload_new_resume.id_for_label }}">Upload a different resume for this job:</label>
+          {{ form.upload_new_resume }}
+          <div class="form-text">{{ form.upload_new_resume.help_text }}</div>
+          {% for err in form.upload_new_resume.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="row g-2">
+          <div class="col-12 form-check">
+            {{ form.save_to_profile }}
+            <label class="form-check-label small" for="{{ form.save_to_profile.id_for_label }}">{{ form.save_to_profile.label }}</label>
+          </div>
+          <div class="col-12 form-check">
+            {{ form.make_default }}
+            <label class="form-check-label small" for="{{ form.make_default.id_for_label }}">{{ form.make_default.label }}</label>
+          </div>
+        </div>
+      </div>
+
+      <p class="small text-muted mb-4">
+        <i class="bi bi-shield-check me-1 text-success"></i>A permanent snapshot of your selected resume will be preserved with this application. Modifying or deleting your profile resumes later will not alter what the recruiter reviews.
+      </p>
+
+      <button class="btn btn-teal" type="submit">Submit application</button>
+      <a class="btn btn-link" href="{% url 'jobs:detail' job.pk %}">Cancel</a>
+    </form>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card hh-card"><div class="card-body">
+    <div class="d-flex gap-3 align-items-center mb-2">{% include "includes/company_logo.html" with company=job.company size=48 %}<div><div class="fw-semibold">{{ job.title }}</div><div class="small text-muted">{{ job.company.name }}</div></div></div>
+    <div class="small"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</div>
+    <div class="small"><i class="bi bi-cash-stack me-1"></i>{{ job.salary_display }}</div>
+    {% if job.application_deadline %}<div class="small"><i class="bi bi-calendar-x me-1"></i>Apply by {{ job.application_deadline|date:"d M Y" }}</div>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}
+

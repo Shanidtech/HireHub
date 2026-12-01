@@ -1,0 +1,79 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Application{% endblock %}
+{% block page_title %}{{ application.candidate.full_name }}{% endblock %}
+{% block breadcrumbs %}<nav aria-label="breadcrumb"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{% url 'applications:recruiter_list' %}">Applicants</a></li><li class="breadcrumb-item active">{{ application.job.title }}</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card hh-card mb-4"><div class="card-body p-4">
+      <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-3">
+          {% include "includes/avatar.html" with candidate=application.candidate size=64 class="shadow-sm border border-2 border-white" %}
+          <div>
+            <div class="fw-bold fs-5 text-white">{{ application.candidate.full_name }}</div>
+            <div class="small text-muted">Applied for {{ application.job.title }} · {{ application.applied_at|date:"d M Y, H:i" }}</div>
+          </div>
+        </div>
+        <div>{% include "includes/status_badge.html" with status=application.status label=application.get_status_display %}</div>
+      </div>
+
+      <!-- Candidate Links -->
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        {% if application.candidate.linkedin_url %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ application.candidate.linkedin_url }}" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-linkedin me-1"></i>LinkedIn
+          </a>
+        {% endif %}
+        {% if application.candidate.github_url %}
+          <a class="btn btn-sm btn-outline-light" href="{{ application.candidate.github_url }}" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-github me-1"></i>GitHub
+          </a>
+        {% endif %}
+        {% if application.candidate.portfolio_url %}
+          <a class="btn btn-sm btn-outline-teal" href="{{ application.candidate.portfolio_url }}" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-globe me-1"></i>Portfolio
+          </a>
+        {% endif %}
+      </div>
+
+      <dl class="detail-list">
+        <dt>Email</dt><dd>{{ application.candidate.user.email }}</dd>
+        <dt>Phone</dt><dd>{{ application.candidate.phone }}</dd>
+        <dt>Location</dt><dd>{{ application.candidate.location }}</dd>
+        <dt>Education</dt><dd>{{ application.candidate.education }}</dd>
+        <dt>Experience</dt><dd>{{ application.candidate.experience_years }} year{{ application.candidate.experience_years|pluralize }}</dd>
+        <dt>Skills</dt><dd>{% for s in application.candidate.skill_list %}<span class="tag">{{ s }}</span> {% endfor %}</dd>
+      </dl>
+      <h2 class="h6 mt-3">Cover letter</h2>
+      <div class="prose mb-3">{{ application.cover_letter|linebreaks }}</div>
+      {% if application.resume %}
+        <div class="p-3 hh-subpanel rounded border d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div>
+            <i class="bi bi-file-earmark-pdf text-danger fs-5 me-2"></i>
+            <span class="fw-semibold">Application Resume Snapshot</span>
+            <div class="small text-muted">Exact resume version submitted for this job.</div>
+          </div>
+          <a class="btn btn-sm btn-teal" href="{% url 'applications:resume_download' application.pk %}"><i class="bi bi-download me-1"></i>Download resume</a>
+        </div>
+      {% endif %}
+    </div></div>
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Interviews</h2>
+      {% if application.status == 'reviewing' or application.status == 'shortlisted' %}<a class="btn btn-sm btn-teal" href="{% url 'interviews:schedule' application.pk %}"><i class="bi bi-calendar-plus me-1"></i>Schedule</a>{% endif %}</div>
+      <ul class="list-group list-group-flush">
+      {% for iv in interviews %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ iv.scheduled_at|date:"D d M Y, H:i" }} · {{ iv.get_mode_display }}</span><span class="badge status-badge status-{{ iv.status }}">{{ iv.get_status_display }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No interviews yet. Interviews can be scheduled once the application is Reviewing or Shortlisted.</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card hh-card mb-4"><div class="card-header-hh"><h2 class="h6 mb-0">Update status</h2></div><div class="card-body">
+      {% if status_form.fields.new_status.choices %}
+      <form method="post" action="{% url 'applications:update_status' application.pk %}">{% csrf_token %}
+        {% include "includes/form_fields.html" with form=status_form %}
+        <button class="btn btn-teal" type="submit">Update status</button>
+      </form>
+      {% else %}<p class="text-muted mb-0">This application is {{ application.get_status_display|lower }} and its status can no longer be changed.</p>{% endif %}
+    </div></div>
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Application history</h2></div><div class="card-body">{% include "includes/timeline.html" %}</div></div>
+  </div>
+</div>
+{% endblock %}

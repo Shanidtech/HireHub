@@ -1,0 +1,13 @@
+{% extends "admin_dashboard/base_admin.html" %}
+{% block admin_title %}Categories{% endblock %}
+{% block page_title %}Category management{% endblock %}
+{% block content %}
+<div class="toolbar mb-3"><a class="btn btn-teal btn-sm ms-auto" href="{% url 'dashboard:admin_category_create' %}"><i class="bi bi-plus-lg me-1"></i>New category</a></div>
+<div class="card hh-card"><div class="table-responsive"><table class="table hh-table align-middle mb-0">
+  <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Jobs</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for c in page_obj %}<tr><td class="fw-semibold">{{ c.name }}</td><td><code>{{ c.slug }}</code></td><td>{{ c.description|default:"—" }}</td><td>{{ c.job_count }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-teal" href="{% url 'dashboard:admin_category_edit' c.pk %}">Edit</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:admin_category_delete' c.pk %}">Delete</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No categories yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

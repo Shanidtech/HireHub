@@ -1,0 +1,38 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}Application{% endblock %}
+{% block page_title %}{{ application.job.title }}{% endblock %}
+{% block breadcrumbs %}<nav aria-label="breadcrumb"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{% url 'applications:my_applications' %}">My applications</a></li><li class="breadcrumb-item active">Application #{{ application.pk }}</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card hh-card mb-4"><div class="card-body p-4">
+      <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+        <div><div class="fw-semibold">{{ application.job.company.name }}</div><a class="small link-teal" href="{% url 'jobs:detail' application.job.pk %}">View job posting</a></div>
+        {% include "includes/status_badge.html" with status=application.status label=application.get_status_display %}
+      </div>
+      <h2 class="h6">Cover letter</h2>
+      <div class="prose mb-3">{{ application.cover_letter|linebreaks }}</div>
+      {% if application.resume %}<a class="btn btn-sm btn-outline-teal" href="{% url 'applications:resume_download' application.pk %}"><i class="bi bi-download me-1"></i>Resume sent with this application</a>{% endif %}
+      {% if application.can_withdraw %}
+      <form method="post" action="{% url 'applications:withdraw' application.pk %}" class="d-inline ms-2" onsubmit="return confirm('Withdraw this application?');">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw application</button>
+      </form>
+      {% endif %}
+    </div></div>
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Interviews</h2></div>
+      <ul class="list-group list-group-flush">
+      {% for iv in interviews %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between"><strong>{{ iv.scheduled_at|date:"D d M Y, H:i" }}</strong><span class="badge status-badge status-{{ iv.status }}">{{ iv.get_status_display }}</span></div>
+          <div class="small">{{ iv.get_mode_display }}{% if iv.mode == 'online' and iv.meeting_link %} · <a href="{{ iv.meeting_link }}" rel="noopener noreferrer" target="_blank">Join meeting</a>{% elif iv.location %} · {{ iv.location }}{% endif %}</div>
+          {% if iv.notes %}<div class="small text-muted mt-1">{{ iv.notes|linebreaksbr }}</div>{% endif %}
+        </li>
+      {% empty %}<li class="list-group-item text-muted">No interviews scheduled yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Status history</h2></div><div class="card-body">{% include "includes/timeline.html" %}</div></div>
+  </div>
+</div>
+{% endblock %}

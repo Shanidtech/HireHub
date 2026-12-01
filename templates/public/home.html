@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Find your next role{% endblock %}
+{% block content %}
+<section class="hero hero-marketplace">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <span class="eyebrow"><i class="bi bi-stars"></i> Your next chapter starts here</span>
+        <h1 class="hero-title">Find work that fits the career you are building.</h1>
+        <p class="hero-lead">Search {{ open_job_count }} open role{{ open_job_count|pluralize }} from {{ hiring_company_count }} hiring compan{{ hiring_company_count|pluralize:"y,ies" }}, apply in minutes and follow every application to its outcome.</p>
+        <form class="hero-search" method="get" action="{% url 'jobs:list' %}" role="search">
+          <div class="hero-field">
+            <label class="visually-hidden" for="id_q">Keywords</label>
+            <i class="bi bi-search"></i>
+            {{ form.q }}
+          </div>
+          <div class="hero-field">
+            <label class="visually-hidden" for="id_location">Location</label>
+            <i class="bi bi-geo-alt"></i>
+            {{ form.location }}
+          </div>
+          <button class="btn btn-teal btn-lg" type="submit">Search jobs</button>
+        </form>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-panel glass-panel">
+          <div class="d-flex align-items-center justify-content-between mb-3"><span class="eyebrow mb-0">Built for momentum</span><i class="bi bi-lightning-charge-fill hero-panel-icon"></i></div>
+          <h2 class="h4">Everything for your next move.</h2>
+          <ol class="hero-steps">
+            <li><strong>Create a profile</strong> with your skills and resume.</li>
+            <li><strong>Apply</strong> with a cover letter to any open role.</li>
+            <li><strong>Track</strong> status changes and interview invitations.</li>
+          </ol>
+          {% if not user.is_authenticated %}
+          <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:register_candidate' %}">Create your profile</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="hero-metrics" aria-label="HireHub platform highlights">
+      <div><strong>{{ open_job_count }}</strong><span>open roles</span></div>
+      <div><strong>{{ hiring_company_count }}</strong><span>hiring companies</span></div>
+      <div><strong>1 place</strong><span>to track every step</span></div>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Browse by category</h2>
+    <div class="row g-3">
+      {% for category in categories %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a class="category-tile" href="{% url 'jobs:list' %}?category={{ category.slug }}">
+          <span class="category-name">{{ category.name }}</span>
+          <span class="category-count">{{ category.open_count }} open</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <h2 class="section-title mb-0">Latest openings</h2>
+      <a href="{% url 'jobs:list' %}" class="link-teal">See all jobs</a>
+    </div>
+    {% for job in latest_jobs %}
+      {% include "includes/job_card.html" %}
+    {% empty %}
+      <div class="empty-state">
+        <i class="bi bi-briefcase"></i>
+        <h3 class="h5">No open jobs right now</h3>
+        <p class="mb-0">Please check back soon, or create a profile so you are ready when roles are posted.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not user.is_authenticated %}
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2 class="h3 mb-1">Hiring? Post your first job today.</h2>
+        <p class="mb-0">Register your company, publish vacancies, review applicants and schedule interviews in one place.</p>
+      </div>
+      <a class="btn btn-teal btn-lg" href="{% url 'accounts:register_recruiter' %}">Register your company</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

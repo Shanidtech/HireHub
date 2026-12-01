@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} at {{ job.company.name }}{% endblock %}
+{% block meta_description %}{{ job.title }} at {{ job.company.name }} in {{ job.location }}.{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2">
+      <li class="breadcrumb-item"><a href="{% url 'jobs:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'jobs:list' %}">Jobs</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+    </ol></nav>
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      {% include "includes/company_logo.html" with company=job.company size=64 %}
+      <div>
+        <h1 class="h2 mb-1">{{ job.title }}</h1>
+        <div>{{ job.company.name }} · <i class="bi bi-geo-alt"></i> {{ job.location }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  {% if preview %}
+    <div class="alert alert-warning" role="alert">
+      <strong>{{ job.get_status_display }}.</strong>
+      {% if job.status == 'published' %}The application deadline has passed.{% else %}This job is not open for applications and is not shown in public listings.{% endif %}
+    </div>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card hh-card mb-4"><div class="card-body p-4">
+        <h2 class="h5">About the role</h2>
+        <div class="prose">{{ job.description|linebreaks }}</div>
+        <h2 class="h5 mt-4">Required skills</h2>
+        <div class="job-card-tags">{% for skill in job.skill_list %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+      </div></div>
+      <div class="card hh-card"><div class="card-body p-4">
+        <h2 class="h5">About {{ job.company.name }}</h2>
+        <div class="prose">{{ job.company.description|linebreaks }}</div>
+        {% if job.company.website %}<a class="link-teal" href="{{ job.company.website }}" rel="noopener noreferrer nofollow" target="_blank">Company website <i class="bi bi-box-arrow-up-right small"></i></a>{% endif %}
+      </div></div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card hh-card sticky-lg-top apply-card" style="top: 1rem;"><div class="card-body p-4">
+        <dl class="detail-list">
+          <dt>Salary</dt><dd>{{ job.salary_display }}</dd>
+          <dt>Job type</dt><dd>{{ job.get_job_type_display }}</dd>
+          <dt>Work mode</dt><dd>{{ job.get_work_mode_display }}</dd>
+          <dt>Category</dt><dd>{{ job.category.name }}</dd>
+          <dt>Experience</dt><dd>{{ job.get_experience_level_display }}</dd>
+          <dt>Education</dt><dd>{{ job.get_education_requirement_display }}</dd>
+          <dt>Vacancies</dt><dd>{{ job.vacancies }}</dd>
+          <dt>Deadline</dt><dd>{% if job.application_deadline %}{{ job.application_deadline|date:"d M Y" }}{% else %}Open until filled{% endif %}</dd>
+          <dt>Posted</dt><dd>{% if job.published_at %}{{ job.published_at|date:"d M Y" }}{% else %}Not published{% endif %}</dd>
+        </dl>
+
+        {% if user_role == 'candidate' %}
+          {% if already_applied %}
+            <a class="btn btn-outline-teal w-100 mb-2" href="{% url 'applications:my_applications' %}"><i class="bi bi-check2-circle me-1"></i>You have applied</a>
+          {% elif can_apply %}
+            <a class="btn btn-teal w-100 mb-2" href="{% url 'applications:apply' job.pk %}">Apply now</a>
+          {% else %}
+            <button class="btn btn-secondary w-100 mb-2" disabled>Applications closed</button>
+          {% endif %}
+          <form method="post" action="{% url 'candidates:toggle_save' job.pk %}">{% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary w-100" {% if not is_saved and not job.is_open %}disabled{% endif %}>
+              {% if is_saved %}<i class="bi bi-bookmark-heart-fill me-1"></i>Saved · click to remove{% else %}<i class="bi bi-bookmark me-1"></i>Save job{% endif %}
+            </button>
+          </form>
+        {% elif not user.is_authenticated %}
+          {% if job.is_open %}
+            <a class="btn btn-teal w-100 mb-2" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in to apply</a>
+            <a class="btn btn-outline-secondary w-100" href="{% url 'accounts:register_candidate' %}">Create a candidate account</a>
+          {% endif %}
+        {% elif user_role == 'recruiter' %}
+          <p class="text-muted small mb-0">Recruiter accounts cannot apply for jobs.</p>
+        {% endif %}
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

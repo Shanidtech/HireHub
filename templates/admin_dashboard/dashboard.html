@@ -1,0 +1,35 @@
+{% extends "admin_dashboard/base_admin.html" %}
+{% block admin_title %}Overview{% endblock %}
+{% block page_title %}Platform overview{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {% with s=stats %}
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-person-lines-fill"></i></span><div><div class="stat-value">{{ s.candidates }}</div><div class="stat-label">Candidates</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-person-badge"></i></span><div><div class="stat-value">{{ s.recruiters }}</div><div class="stat-label">Recruiters</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-building"></i></span><div><div class="stat-value">{{ s.companies }}</div><div class="stat-label">Companies</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-briefcase"></i></span><div><div class="stat-value">{{ s.jobs }}</div><div class="stat-label">Total jobs</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-broadcast"></i></span><div><div class="stat-value">{{ s.published_jobs }}</div><div class="stat-label">Published jobs</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-door-open"></i></span><div><div class="stat-value">{{ s.open_jobs }}</div><div class="stat-label">Open for applications</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-file-earmark-text"></i></span><div><div class="stat-value">{{ s.applications }}</div><div class="stat-label">Applications</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-calendar-event"></i></span><div><div class="stat-value">{{ s.upcoming_interviews }}</div><div class="stat-label">Upcoming interviews</div></div></div></div>
+  {% endwith %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="card hh-card h-100"><div class="card-header-hh"><h2 class="h6 mb-0">Applications by status</h2></div><div class="card-body">
+    {% for item in breakdown %}
+      <div class="mb-3"><div class="d-flex justify-content-between small"><span>{{ item.label }}</span><span>{{ item.count }}</span></div>
+      <div class="progress" role="progressbar" aria-label="{{ item.label }}" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bar-{{ item.value }}" style="width: {{ item.percent }}%"></div></div></div>
+    {% endfor %}
+  </div></div></div>
+  <div class="col-lg-8">
+    <div class="card hh-card mb-4"><div class="card-header-hh"><h2 class="h6 mb-0">Latest applications</h2><a class="link-teal small" href="{% url 'dashboard:admin_applications' %}">View all</a></div>
+      <div class="table-responsive"><table class="table hh-table align-middle mb-0"><thead><tr><th>Candidate</th><th>Job</th><th>Company</th><th>Status</th></tr></thead><tbody>
+      {% for a in recent_applications %}<tr><td><a href="{% url 'dashboard:admin_application_detail' a.pk %}">{{ a.candidate.full_name }}</a></td><td>{{ a.job.title }}</td><td>{{ a.job.company.name }}</td><td>{% include "includes/status_badge.html" with status=a.status label=a.get_status_display %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted text-center py-3">No applications yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card hh-card"><div class="card-header-hh"><h2 class="h6 mb-0">Recent status changes</h2><a class="link-teal small" href="{% url 'dashboard:admin_history' %}">Full history</a></div>
+      <ul class="list-group list-group-flush">
+      {% for h in recent_history %}<li class="list-group-item d-flex justify-content-between flex-wrap gap-1"><span>{{ h.application.candidate.full_name }} · {{ h.application.job.title }}</span><span class="small text-muted">{{ h.get_new_status_display }} · {{ h.changed_at|date:"d M, H:i" }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No history yet.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,270 @@
+
+{% extends "recruiter/base_recruiter.html" %}
+
+{% block recruiter_title %}
+  {% if job %}Edit job{% else %}Create job{% endif %}
+{% endblock %}
+
+{% block page_title %}
+  {% if job %}Edit job{% else %}Create job{% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item">
+      <a href="{% url 'jobs:recruiter_list' %}">Jobs</a>
+    </li>
+    <li class="breadcrumb-item active">
+      {% if job %}{{ job.title }}{% else %}New{% endif %}
+    </li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card hh-card" style="max-width: 900px;">
+  <div class="card-body p-4">
+
+    {% if job %}
+      <p class="text-muted">
+        Status:
+        {% include "includes/status_badge.html" with status=job.status label=job.get_status_display %}
+      </p>
+    {% endif %}
+
+    <form method="post" novalidate id="jobForm">
+      {% csrf_token %}
+
+      {% include "includes/form_errors.html" %}
+      {% include "includes/form_fields.html" %}
+
+      {% if not job %}
+        <button
+          type="button"
+          class="btn btn-outline-teal btn-sm mb-3"
+          data-bs-toggle="modal"
+          data-bs-target="#addCategoryModal">
+          + Add New Category
+        </button>
+      {% endif %}
+
+      <div class="d-flex gap-2 flex-wrap">
+        {% if job %}
+          <button class="btn btn-teal" type="submit">
+            Save changes
+          </button>
+        {% else %}
+          <button class="btn btn-teal" type="submit"
+                  name="action" value="publish">
+            Save &amp; publish
+          </button>
+
+          <button class="btn btn-outline-teal" type="submit"
+                  name="action" value="draft">
+            Save as draft
+          </button>
+        {% endif %}
+
+        <a class="btn btn-link"
+           href="{% url 'jobs:recruiter_list' %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if not job %}
+<div class="modal fade" id="addCategoryModal"
+     tabindex="-1" aria-labelledby="addCategoryModalLabel"
+     aria-hidden="true">
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="addCategoryModalLabel">
+          Add New Job Category
+        </h5>
+
+        <button type="button" class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <label for="newCategoryName" class="form-label">
+          Category Name
+        </label>
+
+        <input
+          type="text"
+          id="newCategoryName"
+          class="form-control"
+          maxlength="100"
+          placeholder="e.g. Python Training"
+          autocomplete="off"
+          required>
+
+        <div id="categoryError"
+             class="text-danger small mt-2"
+             role="alert"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button type="button"
+                id="saveCategoryBtn"
+                class="btn btn-teal">
+          Save Category
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if not job %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("addCategoryModal");
+    const nameInput = document.getElementById("newCategoryName");
+    const saveButton = document.getElementById("saveCategoryBtn");
+    const errorBox = document.getElementById("categoryError");
+    const jobForm = document.getElementById("jobForm");
+
+    if (!modal || !nameInput || !saveButton || !jobForm) {
+        return;
+    }
+
+    // Find the existing Django category dropdown.
+    const categorySelect = jobForm.querySelector(
+        'select[name="category"]'
+    );
+
+    if (!categorySelect) {
+        console.error("HireHub: Category dropdown was not found.");
+        return;
+    }
+
+    // Read the CSRF token from the existing job form.
+    const csrfInput = jobForm.querySelector(
+        'input[name="csrfmiddlewaretoken"]'
+    );
+
+    const createUrl = "{% url 'jobs:category_create' %}";
+
+    function showError(message) {
+        errorBox.textContent = message;
+    }
+
+    function resetModal() {
+        nameInput.value = "";
+        errorBox.textContent = "";
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Category";
+    }
+
+    saveButton.addEventListener("click", async function () {
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            showError("Please enter a category name.");
+            nameInput.focus();
+            return;
+        }
+
+        if (name.length > 100) {
+            showError("Category name cannot exceed 100 characters.");
+            return;
+        }
+
+        if (!csrfInput) {
+            showError("Security token not found. Please refresh the page.");
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+        showError("");
+
+        const body = new URLSearchParams();
+        body.append("name", name);
+        body.append("csrfmiddlewaretoken", csrfInput.value);
+
+        try {
+            const response = await fetch(createUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded;charset=UTF-8",
+                    "X-CSRFToken": csrfInput.value,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: body.toString(),
+                credentials: "same-origin"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.error || "Unable to create the category."
+                );
+            }
+
+            // Reuse an existing option if the category already exists.
+            let option = Array.from(categorySelect.options).find(
+                item => item.value === String(data.id)
+            );
+
+            if (!option) {
+                option = new Option(data.name, String(data.id));
+                categorySelect.add(option);
+            }
+
+            // Automatically select the new or existing category.
+            categorySelect.value = String(data.id);
+
+            // Notify any UI code listening for dropdown changes.
+            categorySelect.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            // Close the modal after success.
+            if (window.bootstrap) {
+                const modalInstance =
+                    bootstrap.Modal.getOrCreateInstance(modal);
+                modalInstance.hide();
+            }
+
+            resetModal();
+
+        } catch (error) {
+            showError(
+                error.message ||
+                "Something went wrong. Please try again."
+            );
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Category";
+        }
+    });
+
+    // Clear old errors when the modal closes.
+    modal.addEventListener("hidden.bs.modal", function () {
+        resetModal();
+    });
+});
+</script>
+{% endif %}
+
+
+{% endblock %}

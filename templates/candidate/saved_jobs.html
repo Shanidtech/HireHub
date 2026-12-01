@@ -1,0 +1,19 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}Saved jobs{% endblock %}
+{% block page_title %}Saved jobs{% endblock %}
+{% block content %}
+{% for saved in page_obj %}
+  <div class="job-card-wrap">
+    {% include "includes/job_card.html" with job=saved.job %}
+    <div class="text-end mt-1">
+      <form method="post" action="{% url 'candidates:toggle_save' saved.job.pk %}" class="d-inline">{% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'candidates:saved_jobs' %}">
+        <button class="btn btn-sm btn-link text-danger" type="submit"><i class="bi bi-bookmark-x me-1"></i>Remove from saved</button>
+      </form>
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-state"><i class="bi bi-bookmark-heart"></i><h2 class="h5">No saved jobs</h2><p>Save interesting jobs to review them later.</p><a class="btn btn-teal" href="{% url 'jobs:list' %}">Browse jobs</a></div>
+{% endfor %}
+{% include "includes/pagination.html" %}
+{% endblock %}

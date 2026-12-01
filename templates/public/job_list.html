@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Browse jobs{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <h1 class="h2 mb-1">Browse jobs</h1>
+    <p class="mb-0">{{ total }} open position{{ total|pluralize }} match{{ total|pluralize:"es," }} {% if has_filters %}your filters{% else %}right now{% endif %}.</p>
+  </div>
+</section>
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      {# One form, rendered once: an inline panel on large screens, an offcanvas drawer below lg. #}
+      <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filterCanvas" aria-labelledby="filterCanvasLabel">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title h5" id="filterCanvasLabel">Filters</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filterCanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-block">
+          <form method="get" class="filter-panel" aria-label="Job filters">
+            <h2 class="h6 mb-3 d-none d-lg-block">Filters</h2>
+            {% include "includes/filter_form.html" %}
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        <button class="btn btn-outline-teal d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterCanvas" aria-controls="filterCanvas">
+          <i class="bi bi-funnel me-1"></i>Filters{% if has_filters %} (on){% endif %}
+        </button>
+        {% if has_filters %}<a class="btn btn-link link-teal ms-auto" href="{% url 'jobs:list' %}">Clear all filters</a>{% endif %}
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-warning" role="alert">Some filter values were invalid and were ignored.</div>
+      {% endif %}
+
+      {% for job in page_obj %}
+        <div class="job-card-wrap">
+          {% include "includes/job_card.html" %}
+        </div>
+      {% empty %}
+        <div class="empty-state">
+          <i class="bi bi-search"></i>
+          <h2 class="h5">No jobs match your search</h2>
+          <p>Try fewer filters, a broader location, or different keywords.</p>
+          <a class="btn btn-teal" href="{% url 'jobs:list' %}">Clear all filters</a>
+        </div>
+      {% endfor %}
+
+      {% include "includes/pagination.html" %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

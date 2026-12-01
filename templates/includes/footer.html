@@ -1,0 +1,27 @@
+<footer class="public-footer">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-md-5">
+        <a class="wordmark wordmark-footer" href="{% url 'jobs:home' %}">Hire<span>Hub</span></a>
+        <p class="mt-2 mb-0">Connecting job seekers with employers, and keeping every application organised from first click to final offer.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h2 class="footer-heading">Job seekers</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'jobs:list' %}">Browse jobs</a></li>
+          <li><a href="{% url 'accounts:register_candidate' %}">Create a profile</a></li>
+          <li><a href="{% url 'accounts:login' %}">Sign in</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h2 class="footer-heading">Employers</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'accounts:register_recruiter' %}">Register your company</a></li>
+          <li><a href="{% url 'accounts:login' %}">Recruiter sign in</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <p class="small mb-0">&copy; {% now "Y" %} HireHub. Job Portal &amp; Recruitment Management System.</p>
+  </div>
+</footer>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="container" style="max-width: 460px;">
+    <div class="card hh-card"><div class="card-body p-4 p-md-5">
+      <h1 class="h3 mb-1">Welcome back</h1>
+      <p class="text-muted">Sign in to continue to your dashboard.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-teal w-100 btn-lg" type="submit">Sign in</button>
+      </form>
+      <hr>
+      <p class="small mb-1">New here?</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-sm btn-outline-teal" href="{% url 'accounts:register_candidate' %}">Register as candidate</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:register_recruiter' %}">Register as employer</a>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

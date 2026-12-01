@@ -1,0 +1,23 @@
+{% extends "candidate/base_candidate.html" %}
+{% block candidate_title %}Interviews{% endblock %}
+{% block page_title %}My interviews{% endblock %}
+{% block content %}
+<div class="card hh-card"><div class="table-responsive">
+  <table class="table hh-table align-middle mb-0">
+    <thead><tr><th>When</th><th>Job</th><th>Mode</th><th>Details</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for iv in interviews %}
+      <tr>
+        <td class="text-nowrap">{{ iv.scheduled_at|date:"D d M Y" }}<div class="small text-muted">{{ iv.scheduled_at|date:"H:i" }}</div></td>
+        <td><a href="{% url 'applications:my_application_detail' iv.application.pk %}" class="fw-semibold">{{ iv.application.job.title }}</a><div class="small text-muted">{{ iv.application.job.company.name }}</div></td>
+        <td>{{ iv.get_mode_display }}</td>
+        <td>{% if iv.mode == 'online' and iv.meeting_link %}<a href="{{ iv.meeting_link }}" rel="noopener noreferrer" target="_blank">Join meeting</a>{% else %}{{ iv.location|default:"—" }}{% endif %}{% if iv.notes %}<div class="small text-muted">{{ iv.notes|truncatechars:80 }}</div>{% endif %}</td>
+        <td><span class="badge status-badge status-{{ iv.status }}">{{ iv.get_status_display }}</span></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="empty-state compact"><i class="bi bi-calendar-event"></i><p class="mb-0">No interviews yet.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

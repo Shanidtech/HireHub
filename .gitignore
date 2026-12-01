@@ -1,0 +1,42 @@
+# Virtual environments
+venv/
+.venv/
+env/
+# Secrets
+.env
+.env.*
+!.env.example
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+# Local databases / backups / archives
+*.sqlite3
+*.db
+*.sql
+*.zip
+backups/
+# Uploaded private user files (keep folder markers only)
+media/*
+!media/resumes/
+!media/company_logos/
+!media/profile_pictures/
+media/resumes/*
+media/company_logos/*
+media/profile_pictures/*
+!media/resumes/.gitkeep
+!media/company_logos/.gitkeep
+!media/profile_pictures/.gitkeep
+# Collected static files for production
+staticfiles/
+# Logs
+*.log
+logs/
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

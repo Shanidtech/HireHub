@@ -1,0 +1,40 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Interviews{% endblock %}
+{% block page_title %}Interview management{% endblock %}
+{% block content %}
+<div class="toolbar mb-3">
+  <form method="get" class="d-flex gap-2">
+    <select name="status" class="form-select form-select-sm" aria-label="Status" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-sm btn-teal">Filter</button></noscript>
+  </form>
+</div>
+<div class="card hh-card"><div class="table-responsive">
+  <table class="table hh-table align-middle mb-0">
+    <thead><tr><th>When</th><th>Candidate</th><th>Job</th><th>Mode</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for iv in page_obj %}
+      <tr>
+        <td class="text-nowrap">{{ iv.scheduled_at|date:"D d M Y, H:i" }}{% if iv.reschedule_count %}<div class="small text-muted">Rescheduled {{ iv.reschedule_count }}×</div>{% endif %}</td>
+        <td><a href="{% url 'applications:recruiter_detail' iv.application.pk %}" class="fw-semibold">{{ iv.application.candidate.full_name }}</a></td>
+        <td>{{ iv.application.job.title }}</td>
+        <td>{{ iv.get_mode_display }}</td>
+        <td><span class="badge status-badge status-{{ iv.status }}">{{ iv.get_status_display }}</span></td>
+        <td class="text-end text-nowrap">
+          {% if iv.is_active %}
+            <a class="btn btn-sm btn-outline-teal" href="{% url 'interviews:edit' iv.pk %}">Edit / reschedule</a>
+            <form method="post" action="{% url 'interviews:complete' iv.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success" type="submit">Complete</button></form>
+            <form method="post" action="{% url 'interviews:cancel' iv.pk %}" class="d-inline" onsubmit="return confirm('Cancel this interview?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+          {% else %}<span class="text-muted small">—</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state compact"><i class="bi bi-calendar-event"></i><p class="mb-0">No interviews found. Schedule one from an application.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

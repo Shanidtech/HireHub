@@ -1,0 +1,46 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block recruiter_title %}Jobs{% endblock %}
+{% block page_title %}Job management{% endblock %}
+{% block content %}
+<div class="toolbar mb-3">
+  <form method="get" class="d-flex gap-2 flex-wrap">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search title or location" aria-label="Search jobs" style="width: 220px;">
+    <select name="status" class="form-select form-select-sm" aria-label="Status" style="width: 150px;">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-teal" type="submit">Filter</button>
+  </form>
+  <a class="btn btn-teal btn-sm ms-auto" href="{% url 'jobs:create' %}"><i class="bi bi-plus-lg me-1"></i>Create job</a>
+</div>
+<div class="card hh-card"><div class="table-responsive">
+  <table class="table hh-table align-middle mb-0">
+    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Deadline</th><th>Applicants</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for job in page_obj %}
+      <tr>
+        <td><div class="fw-semibold">{{ job.title }}</div><div class="small text-muted">{{ job.location }} · {{ job.get_work_mode_display }}</div></td>
+        <td>{{ job.category.name }}</td>
+        <td>{% include "includes/status_badge.html" with status=job.status label=job.get_status_display %}</td>
+        <td>{{ job.application_deadline|date:"d M Y"|default:"—" }}</td>
+        <td><a href="{% url 'applications:recruiter_list' %}?job={{ job.pk }}">{{ job.application_count }}</a></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'jobs:detail' job.pk %}" title="Preview">Preview</a>
+          <a class="btn btn-sm btn-outline-teal" href="{% url 'jobs:edit' job.pk %}">Edit</a>
+          {% if job.status != 'published' %}
+            <form method="post" action="{% url 'jobs:publish' job.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-teal" type="submit">{% if job.status == 'closed' %}Reopen{% else %}Publish{% endif %}</button></form>
+          {% endif %}
+          {% if job.status != 'closed' %}
+            <form method="post" action="{% url 'jobs:close' job.pk %}" class="d-inline" onsubmit="return confirm('Close this job? It will disappear from public listings.');">{% csrf_token %}<button class="btn btn-sm btn-outline-warning" type="submit">Close</button></form>
+          {% endif %}
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'jobs:delete' job.pk %}">Delete</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state compact"><i class="bi bi-briefcase"></i><p class="mb-2">No jobs found.</p><a class="btn btn-sm btn-teal" href="{% url 'jobs:create' %}">Create your first job</a></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}
